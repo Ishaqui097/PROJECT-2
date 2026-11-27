@@ -8,7 +8,7 @@ spring:
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/forza_crm}
     username: ${DATABASE_USERNAME:forza}
-    password: ${DATABASE_PASSWORD}
+    password: ${DATABASE_PASSWORD:}
   jpa:
     open-in-view: false
     hibernate:

@@ -1,0 +1,6 @@
+server:
+  address: 127.0.0.1
+app:
+  security:
+    local-issuer: forza-crm-local
+    local-jwt-secret: ${FORZA_LOCAL_JWT_SECRET}

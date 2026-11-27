@@ -5,6 +5,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 
 function resolveBackendPath(parts) {
   if (parts.length === 1 && parts[0] === 'session') return '/api/v1/session';
+  if (parts.length === 2 && parts[0] === 'workspace' && parts[1] === 'current') return '/api/v1/workspace/current';
   if (parts.length === 1 && ['contacts', 'companies'].includes(parts[0])) return `/api/v1/${parts[0]}`;
   if (parts.length === 2 && ['contacts', 'companies'].includes(parts[0]) && uuidPattern.test(parts[1])) {
     return `/api/v1/${parts[0]}/${parts[1]}`;

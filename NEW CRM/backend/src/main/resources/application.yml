@@ -29,4 +29,8 @@ management:
   endpoint.health.show-details: never
 app:
   cors.allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  frontend.base-url: ${FRONTEND_BASE_URL:http://localhost:3000}
+  auth:
+    smtp-configured: ${SMTP_CONFIGURED:false}
+    expose-dev-reset-token: false
 logging.level.org.springframework.security: WARN

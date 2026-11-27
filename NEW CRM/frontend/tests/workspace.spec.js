@@ -1,15 +1,43 @@
 const { test, expect } = require('@playwright/test');
 
-test('workspace foundation renders its service status and planned modules', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Start with the people and companies you serve.' })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Workspace modules' }).getByText('Dashboard')).toBeVisible();
-  await expect(page.getByText('Contacts & companies')).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'API' })).toContainText(/API (available|not connected)/);
-  await page.getByRole('link', { name: 'Contacts' }).click();
-  await expect(page.getByRole('heading', { name: 'Contacts', exact: true })).toBeVisible();
-  await expect(page.locator('.error-banner')).toContainText('Sign in to access CRM records.');
-  await page.getByRole('link', { name: 'Companies' }).click();
-  await expect(page.getByRole('heading', { name: 'Companies', exact: true })).toBeVisible();
-  await expect(page.locator('.error-banner')).toContainText('Sign in to access CRM records.');
+test.describe('Authentication routing and UI validation', () => {
+  test('unauthenticated users are redirected from protected CRM routes to login', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Sign in to FORZA-CRM' })).toBeVisible();
+
+    await page.goto('/contacts');
+    await expect(page).toHaveURL(/\/login$/);
+
+    await page.goto('/companies');
+    await expect(page).toHaveURL(/\/login$/);
+
+    await page.goto('/onboarding');
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test('auth pages render cleanly with client validation and navigation', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByRole('link', { name: 'Create an account' }).click();
+    await expect(page).toHaveURL(/\/signup$/);
+    await expect(page.getByRole('heading', { name: 'Create your FORZA-CRM account' })).toBeVisible();
+
+    await page.getByLabel('First name').fill('Aarav');
+    await page.getByLabel('Last name').fill('Sharma');
+    await page.getByLabel('Work email').fill('invalid-email');
+    await page.getByLabel('Password', { exact: true }).fill('weak');
+    await page.getByLabel('Confirm password', { exact: true }).fill('different');
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await expect(page.getByText('Enter a valid work email address.')).toBeVisible();
+    await expect(page.getByText('Password must meet all requirements below.')).toBeVisible();
+    await expect(page.getByText('Passwords do not match.')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+
+    await page.getByRole('link', { name: 'Forgot password?' }).click();
+    await expect(page).toHaveURL(/\/forgot-password$/);
+    await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible();
+  });
 });

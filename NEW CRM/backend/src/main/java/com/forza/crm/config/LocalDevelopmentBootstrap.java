@@ -20,8 +20,8 @@ public class LocalDevelopmentBootstrap implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         jdbc.update("insert into organizations (id, name, slug, status) values (?, ?, ?, 'ACTIVE') on conflict (id) do nothing",
             ORGANIZATION_ID, "FORZA-CRM Local Development", "forza-local");
-        jdbc.update("insert into app_users (id, identity_subject, email, display_name, status) values (?, ?, ?, ?, 'ACTIVE') on conflict (identity_subject) do nothing",
-            USER_ID, SUBJECT, "local-owner@forza.test", "Local Workspace Owner");
+        jdbc.update("insert into app_users (id, identity_subject, email, first_name, last_name, display_name, onboarding_completed, onboarding_completed_at, status) values (?, ?, ?, ?, ?, ?, true, now(), 'ACTIVE') on conflict (identity_subject) do update set onboarding_completed = true",
+            USER_ID, SUBJECT, "local-owner@forza.test", "Local", "Owner", "Local Workspace Owner");
         jdbc.update("insert into organization_memberships (id, organization_id, user_id, role, status) values (?, ?, ?, 'OWNER', 'ACTIVE') on conflict (organization_id, user_id) do nothing",
             UUID.fromString("d4ec8d9f-94f8-4927-9edf-26ddb3c90d4f"), ORGANIZATION_ID, USER_ID);
     }

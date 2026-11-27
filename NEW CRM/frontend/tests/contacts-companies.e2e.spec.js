@@ -10,10 +10,11 @@ test.describe('Contacts and companies with the live CRM API', () => {
     const lastName = `Test${suffix}`;
     const contactName = `${firstName} ${lastName}`;
 
-    await page.goto('/');
+    await page.goto('/login');
     const localSignIn = page.getByRole('button', { name: 'Local sign in' });
     if (await localSignIn.isVisible()) await localSignIn.click();
-    await expect(page.getByText(/Connected as local-owner/)).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText('Local Workspace Owner', { exact: true })).toBeVisible();
 
     await page.getByRole('link', { name: 'Companies' }).click();
     await page.getByRole('button', { name: 'New company' }).click();

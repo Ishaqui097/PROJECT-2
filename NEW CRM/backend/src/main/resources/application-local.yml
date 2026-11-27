@@ -1,6 +1,8 @@
 server:
-  address: 127.0.0.1
+  address: ${SERVER_ADDRESS:0.0.0.0}
 app:
   security:
     local-issuer: forza-crm-local
     local-jwt-secret: ${FORZA_LOCAL_JWT_SECRET}
+  auth:
+    expose-dev-reset-token: true

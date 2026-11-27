@@ -1,0 +1,12 @@
+package com.forza.crm.organization;
+
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+
+public interface OrganizationMembershipRepository extends Repository<OrganizationMembership, UUID> {
+    @Query(value = "select m.role from organization_memberships m join app_users u on u.id = m.user_id join organizations o on o.id = m.organization_id where m.organization_id = :organizationId and u.identity_subject = :subject and m.status = 'ACTIVE' and u.status = 'ACTIVE' and o.status = 'ACTIVE'", nativeQuery = true)
+    Optional<String> findActiveRole(@Param("organizationId") UUID organizationId, @Param("subject") String subject);
+}

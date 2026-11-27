@@ -14,6 +14,7 @@ import com.forza.crm.auth.AuthDtos.ResetPasswordRequest;
 import com.forza.crm.auth.AuthDtos.SignupRequest;
 import com.forza.crm.auth.AuthDtos.UserSummary;
 import com.forza.crm.auth.AuthDtos.WorkspaceSummary;
+import com.forza.crm.common.InputValidation;
 import com.forza.crm.organization.Organization;
 import com.forza.crm.organization.OrganizationMembership;
 import com.forza.crm.organization.OrganizationMembershipRepository;
@@ -67,6 +68,12 @@ public class AuthService {
 
     @Transactional
     public AuthSessionResponse signup(SignupRequest request) {
+        if (!InputValidation.isValidPersonName(request.firstName())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid first name.");
+        }
+        if (!InputValidation.isValidPersonName(request.lastName())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid last name.");
+        }
         PasswordPolicy.validate(request.password(), request.confirmPassword());
         String normalizedEmail = request.email().trim().toLowerCase();
         if (users.existsByEmailIgnoreCase(normalizedEmail)) {

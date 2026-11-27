@@ -20,10 +20,12 @@ test.describe('End-to-end Signup, Onboarding, Login & Password Recovery', () => 
     await expect(page.getByRole('heading', { name: 'Confirm your personal profile' })).toBeVisible();
     await expect(page.getByLabel('First name')).toHaveValue('Riya');
     await page.getByLabel('Job title (optional)').fill('Operations Director');
+    await page.getByLabel(/Phone/i).fill('+1 555 010 2020');
     await page.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible();
-    await page.getByLabel('Workspace / company name').fill(workspaceName);
+    await page.getByLabel(/Workspace \/ company name/i).fill(workspaceName);
+    await page.getByLabel(/Company website/i).fill('https://forza.example.com');
     await page.getByLabel('Industry (optional)').fill('SaaS');
     await page.getByRole('button', { name: 'Review setup' }).click();
 

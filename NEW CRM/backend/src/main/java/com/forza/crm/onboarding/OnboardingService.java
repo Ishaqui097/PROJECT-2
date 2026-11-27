@@ -6,6 +6,7 @@ import com.forza.crm.auth.AuthDtos.AuthSessionResponse;
 import com.forza.crm.auth.AuthDtos.WorkspaceSummary;
 import com.forza.crm.auth.AuthService;
 import com.forza.crm.auth.AuthTokenService;
+import com.forza.crm.common.InputValidation;
 import com.forza.crm.onboarding.OnboardingDtos.CompleteOnboardingRequest;
 import com.forza.crm.onboarding.OnboardingDtos.SlugAvailabilityResponse;
 import com.forza.crm.organization.Organization;
@@ -55,6 +56,28 @@ public class OnboardingService {
 
         if (user.isOnboardingCompleted() || memberships.existsByUserIdAndStatus(user.getId(), "ACTIVE")) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Workspace onboarding has already been completed.");
+        }
+
+        if (!InputValidation.isValidPersonName(request.firstName())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid first name.");
+        }
+        if (!InputValidation.isValidPersonName(request.lastName())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid last name.");
+        }
+        if (!InputValidation.isValidPhone(request.phone())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid phone number.");
+        }
+        if (!InputValidation.isValidOptionalText(request.jobTitle())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid job title.");
+        }
+        if (!InputValidation.isValidCompanyName(request.workspaceName())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid company name.");
+        }
+        if (!InputValidation.isValidWebsite(request.website())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid company website.");
+        }
+        if (!InputValidation.isValidOptionalText(request.industry())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid industry.");
         }
 
         String workspaceName = request.workspaceName().trim();

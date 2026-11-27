@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { formatUserInitialName } from '../lib/validation';
 
 export default function LocalAccessControl({ initialUser, initialOrganization }) {
   const router = useRouter();
@@ -17,7 +18,11 @@ export default function LocalAccessControl({ initialUser, initialOrganization })
     }
   }
 
-  const label = initialUser?.displayName || initialUser?.email || initialUser?.subject || 'Authenticated';
+  const label = formatUserInitialName(
+    initialUser?.firstName,
+    initialUser?.lastName,
+    initialUser?.displayName || initialUser?.email || initialUser?.subject || 'Authenticated'
+  );
   const orgLabel = initialOrganization?.name ? ` · ${initialOrganization.name}` : '';
 
   return (

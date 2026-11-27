@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import PasswordField, { isPasswordStrong } from './password-field';
+import { isValidPersonName } from '../../lib/validation';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -27,9 +28,21 @@ export default function SignupForm() {
 
   function validateClient() {
     const nextErrors = {};
-    if (!form.firstName.trim()) nextErrors.firstName = 'First name is required.';
-    if (!form.lastName.trim()) nextErrors.lastName = 'Last name is required.';
-    if (!EMAIL_PATTERN.test(form.email.trim())) nextErrors.email = 'Enter a valid work email address.';
+    if (!form.firstName.trim()) {
+      nextErrors.firstName = 'First name is required.';
+    } else if (!isValidPersonName(form.firstName)) {
+      nextErrors.firstName = 'Please enter a valid first name.';
+    }
+    if (!form.lastName.trim()) {
+      nextErrors.lastName = 'Last name is required.';
+    } else if (!isValidPersonName(form.lastName)) {
+      nextErrors.lastName = 'Please enter a valid last name.';
+    }
+    if (!form.email.trim()) {
+      nextErrors.email = 'Work email is required.';
+    } else if (!EMAIL_PATTERN.test(form.email.trim())) {
+      nextErrors.email = 'Enter a valid work email address.';
+    }
     if (!isPasswordStrong(form.password)) {
       nextErrors.password = 'Password must meet all requirements below.';
     }
@@ -82,7 +95,9 @@ export default function SignupForm() {
 
       <div className="auth-grid-two">
         <div className="auth-field">
-          <label htmlFor="signup-first-name">First name</label>
+          <label htmlFor="signup-first-name">
+            First name <span className="required-mark" aria-hidden="true">*</span>
+          </label>
           <input
             id="signup-first-name"
             name="firstName"
@@ -97,7 +112,9 @@ export default function SignupForm() {
         </div>
 
         <div className="auth-field">
-          <label htmlFor="signup-last-name">Last name</label>
+          <label htmlFor="signup-last-name">
+            Last name <span className="required-mark" aria-hidden="true">*</span>
+          </label>
           <input
             id="signup-last-name"
             name="lastName"
@@ -113,7 +130,9 @@ export default function SignupForm() {
       </div>
 
       <div className="auth-field">
-        <label htmlFor="signup-email">Work email</label>
+        <label htmlFor="signup-email">
+          Work email <span className="required-mark" aria-hidden="true">*</span>
+        </label>
         <input
           id="signup-email"
           name="email"

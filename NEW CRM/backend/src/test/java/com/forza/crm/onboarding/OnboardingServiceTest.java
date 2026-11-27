@@ -65,7 +65,7 @@ class OnboardingServiceTest {
 
         AuthSessionResponse response = service.completeOnboarding(
             jwtFor("sub-1"),
-            new CompleteOnboardingRequest("Aarav", "Sharma", "VP Ops", null, "Acme Ops", "acme-ops", "https://acme.test", CompanySize.MEDIUM, "Software")
+            new CompleteOnboardingRequest("Aarav", "Sharma", "VP Ops", "+1 555 010 2020", "Acme Ops", "acme-ops", "https://acme.test", CompanySize.MEDIUM, "Software")
         );
 
         ArgumentCaptor<Organization> orgCaptor = ArgumentCaptor.forClass(Organization.class);
@@ -90,7 +90,7 @@ class OnboardingServiceTest {
         assertThatThrownBy(() ->
             service.completeOnboarding(
                 jwtFor("sub-1"),
-                new CompleteOnboardingRequest("Aarav", "Sharma", null, null, "Acme Ops", "acme-ops", null, null, null)
+                new CompleteOnboardingRequest("Aarav", "Sharma", null, "+1 555 010 2020", "Acme Ops", "acme-ops", "https://acme.test", null, null)
             )
         )
             .isInstanceOf(ResponseStatusException.class)
@@ -108,11 +108,51 @@ class OnboardingServiceTest {
         assertThatThrownBy(() ->
             service.completeOnboarding(
                 jwtFor("sub-1"),
-                new CompleteOnboardingRequest("Aarav", "Sharma", null, null, "Taken Org", "taken-slug", null, null, null)
+                new CompleteOnboardingRequest("Aarav", "Sharma", null, "+1 555 010 2020", "Taken Org", "taken-slug", "https://taken.test", null, null)
             )
         )
             .isInstanceOf(ResponseStatusException.class)
             .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
             .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void completeOnboardingRejectsIllogicalCompanyNamePhoneAndWebsite() {
+        AppUser user = new AppUser(UUID.randomUUID(), "sub-1", "aarav@acme.test", "Aarav", "Sharma", "hash");
+        when(users.findByIdentitySubject("sub-1")).thenReturn(Optional.of(user));
+        when(memberships.existsByUserIdAndStatus(user.getId(), "ACTIVE")).thenReturn(false);
+
+        assertThatThrownBy(() ->
+            service.completeOnboarding(
+                jwtFor("sub-1"),
+                new CompleteOnboardingRequest("Aarav", "Sharma", null, "+1 555 010 2020", "jhab ha a hdb", "jhab-ha-a-hdb", "https://acme.test", null, null)
+            )
+        )
+            .isInstanceOf(ResponseStatusException.class)
+            .satisfies(ex -> {
+                ResponseStatusException rse = (ResponseStatusException) ex;
+                assertThat(rse.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+                assertThat(rse.getReason()).isEqualTo("Please enter a valid company name.");
+            });
+
+        assertThatThrownBy(() ->
+            service.completeOnboarding(
+                jwtFor("sub-1"),
+                new CompleteOnboardingRequest("Aarav", "Sharma", null, "123", "Acme Ops", "acme-ops", "https://acme.test", null, null)
+            )
+        )
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        assertThatThrownBy(() ->
+            service.completeOnboarding(
+                jwtFor("sub-1"),
+                new CompleteOnboardingRequest("Aarav", "Sharma", null, "+1 555 010 2020", "Acme Ops", "acme-ops", "not-a-website", null, null)
+            )
+        )
+            .isInstanceOf(ResponseStatusException.class)
+            .extracting(ex -> ((ResponseStatusException) ex).getStatusCode())
+            .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 }

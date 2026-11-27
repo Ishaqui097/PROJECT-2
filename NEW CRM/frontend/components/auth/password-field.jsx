@@ -30,7 +30,10 @@ export default function PasswordField({
 
   return (
     <div className="auth-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>
+        {label}
+        {required ? <span className="required-mark" aria-hidden="true">*</span> : null}
+      </label>
       <div className="password-input-wrap">
         <input
           id={id}

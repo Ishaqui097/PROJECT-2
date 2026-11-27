@@ -39,6 +39,7 @@
 .auth-grid-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .auth-field{display:grid;gap:6px}
 .auth-field label{font-size:11px;font-weight:650;color:#4a5863}
+.required-mark{color:#c0392b;margin-left:2px}
 .auth-field input,.auth-field select{width:100%;min-height:40px;padding:9px 11px;border:1px solid #dfe4e7;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
 .auth-field input:focus,.auth-field select:focus{outline:2px solid #9dcbbd;outline-offset:1px;border-color:var(--green)}
 .password-input-wrap{position:relative;display:flex;align-items:center}

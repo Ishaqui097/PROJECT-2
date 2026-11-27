@@ -2,6 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  formatUserInitialName,
+  isValidCompanyName,
+  isValidOptionalText,
+  isValidPersonName,
+  isValidPhone,
+  isValidWebsite,
+} from '../../lib/validation';
 
 const COMPANY_SIZES = [
   { value: '', label: 'Select size (optional)' },
@@ -85,21 +93,50 @@ export default function OnboardingWizard({ user }) {
 
   function validateStep1() {
     const errors = {};
-    if (!form.firstName.trim()) errors.firstName = 'First name is required.';
-    if (!form.lastName.trim()) errors.lastName = 'Last name is required.';
+    if (!form.firstName.trim()) {
+      errors.firstName = 'First name is required.';
+    } else if (!isValidPersonName(form.firstName)) {
+      errors.firstName = 'Please enter a valid first name.';
+    }
+    if (!form.lastName.trim()) {
+      errors.lastName = 'Last name is required.';
+    } else if (!isValidPersonName(form.lastName)) {
+      errors.lastName = 'Please enter a valid last name.';
+    }
+    if (!form.phone.trim()) {
+      errors.phone = 'Phone number is required.';
+    } else if (!isValidPhone(form.phone)) {
+      errors.phone = 'Please enter a valid phone number.';
+    }
+    if (!isValidOptionalText(form.jobTitle)) {
+      errors.jobTitle = 'Please enter a valid job title.';
+    }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   }
 
   function validateStep2() {
     const errors = {};
-    if (!form.workspaceName.trim()) errors.workspaceName = 'Workspace name is required.';
-    const slug = form.workspaceSlug.trim();
-    if (slug && !SLUG_PATTERN.test(slug)) {
-      errors.workspaceSlug = 'Use lowercase letters, numbers, and hyphens only.';
+    if (!form.workspaceName.trim()) {
+      errors.workspaceName = 'Workspace / company name is required.';
+    } else if (!isValidCompanyName(form.workspaceName)) {
+      errors.workspaceName = 'Please enter a valid company name.';
     }
-    if (slugStatus && !slugStatus.checking && slugStatus.available === false) {
+    const slug = form.workspaceSlug.trim();
+    if (!slug) {
+      errors.workspaceSlug = 'Workspace identifier is required.';
+    } else if (!SLUG_PATTERN.test(slug)) {
+      errors.workspaceSlug = 'Use lowercase letters, numbers, and hyphens only.';
+    } else if (slugStatus && !slugStatus.checking && slugStatus.available === false) {
       errors.workspaceSlug = 'This workspace identifier is already in use.';
+    }
+    if (!form.website.trim()) {
+      errors.website = 'Company website is required.';
+    } else if (!isValidWebsite(form.website)) {
+      errors.website = 'Please enter a valid company website (e.g. https://acme.com).';
+    }
+    if (!isValidOptionalText(form.industry)) {
+      errors.industry = 'Please enter a valid industry.';
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -168,7 +205,13 @@ export default function OnboardingWizard({ user }) {
           </span>
         </div>
         <div className="onboarding-user-meta">
-          <span className="muted">{user?.email}</span>
+          <span className="muted">
+            {formatUserInitialName(
+              form.firstName || user?.firstName,
+              form.lastName || user?.lastName,
+              user?.email
+            )}
+          </span>
           <button type="button" className="quiet-button" onClick={handleSignOut}>
             Sign out
           </button>
@@ -208,7 +251,9 @@ export default function OnboardingWizard({ user }) {
 
                 <div className="auth-grid-two">
                   <div className="auth-field">
-                    <label htmlFor="ob-first-name">First name</label>
+                    <label htmlFor="ob-first-name">
+                      First name <span className="required-mark" aria-hidden="true">*</span>
+                    </label>
                     <input
                       id="ob-first-name"
                       type="text"
@@ -219,7 +264,9 @@ export default function OnboardingWizard({ user }) {
                     {fieldErrors.firstName ? <span className="field-error" role="alert">{fieldErrors.firstName}</span> : null}
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="ob-last-name">Last name</label>
+                    <label htmlFor="ob-last-name">
+                      Last name <span className="required-mark" aria-hidden="true">*</span>
+                    </label>
                     <input
                       id="ob-last-name"
                       type="text"
@@ -241,16 +288,21 @@ export default function OnboardingWizard({ user }) {
                       onChange={(e) => updateField('jobTitle', e.target.value)}
                       placeholder="Head of Operations"
                     />
+                    {fieldErrors.jobTitle ? <span className="field-error" role="alert">{fieldErrors.jobTitle}</span> : null}
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="ob-phone">Phone (optional)</label>
+                    <label htmlFor="ob-phone">
+                      Phone <span className="required-mark" aria-hidden="true">*</span>
+                    </label>
                     <input
                       id="ob-phone"
                       type="tel"
                       value={form.phone}
                       onChange={(e) => updateField('phone', e.target.value)}
                       placeholder="+1 555 010 2020"
+                      required
                     />
+                    {fieldErrors.phone ? <span className="field-error" role="alert">{fieldErrors.phone}</span> : null}
                   </div>
                 </div>
 
@@ -270,7 +322,9 @@ export default function OnboardingWizard({ user }) {
                 <p className="muted">Your workspace keeps your contacts, companies, and team data isolated.</p>
 
                 <div className="auth-field">
-                  <label htmlFor="ob-workspace-name">Workspace / company name</label>
+                  <label htmlFor="ob-workspace-name">
+                    Workspace / company name <span className="required-mark" aria-hidden="true">*</span>
+                  </label>
                   <input
                     id="ob-workspace-name"
                     type="text"
@@ -283,7 +337,9 @@ export default function OnboardingWizard({ user }) {
                 </div>
 
                 <div className="auth-field">
-                  <label htmlFor="ob-workspace-slug">Workspace identifier</label>
+                  <label htmlFor="ob-workspace-slug">
+                    Workspace identifier <span className="required-mark" aria-hidden="true">*</span>
+                  </label>
                   <input
                     id="ob-workspace-slug"
                     type="text"
@@ -293,6 +349,7 @@ export default function OnboardingWizard({ user }) {
                       updateField('workspaceSlug', e.target.value.toLowerCase());
                     }}
                     placeholder="acme-operations"
+                    required
                   />
                   {slugStatus?.checking ? (
                     <span className="form-hint">Checking availability…</span>
@@ -308,14 +365,18 @@ export default function OnboardingWizard({ user }) {
 
                 <div className="auth-grid-two">
                   <div className="auth-field">
-                    <label htmlFor="ob-website">Company website (optional)</label>
+                    <label htmlFor="ob-website">
+                      Company website <span className="required-mark" aria-hidden="true">*</span>
+                    </label>
                     <input
                       id="ob-website"
                       type="url"
                       value={form.website}
                       onChange={(e) => updateField('website', e.target.value)}
                       placeholder="https://acme.example.com"
+                      required
                     />
+                    {fieldErrors.website ? <span className="field-error" role="alert">{fieldErrors.website}</span> : null}
                   </div>
                   <div className="auth-field">
                     <label htmlFor="ob-company-size">Company size (optional)</label>
@@ -342,6 +403,7 @@ export default function OnboardingWizard({ user }) {
                     onChange={(e) => updateField('industry', e.target.value)}
                     placeholder="Software, Logistics, Financial Services"
                   />
+                  {fieldErrors.industry ? <span className="field-error" role="alert">{fieldErrors.industry}</span> : null}
                 </div>
 
                 <div className="onboarding-actions">
@@ -394,6 +456,10 @@ export default function OnboardingWizard({ user }) {
                       <div>
                         <dt>Identifier</dt>
                         <dd>{form.workspaceSlug.trim() || toSlug(form.workspaceName)}</dd>
+                      </div>
+                      <div>
+                        <dt>Website</dt>
+                        <dd>{form.website.trim() || '—'}</dd>
                       </div>
                       <div>
                         <dt>Role</dt>

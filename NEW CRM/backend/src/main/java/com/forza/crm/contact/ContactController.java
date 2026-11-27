@@ -1,6 +1,7 @@
 package com.forza.crm.contact;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 import com.forza.crm.common.PageResponse;
 import com.forza.crm.security.TenantAccessService;
@@ -45,6 +46,11 @@ public class ContactController {
     @GetMapping("/{id}")
     public ContactResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return contacts.get(tenantAccess.require(jwt), id);
+    }
+
+    @GetMapping("/{id}/timeline")
+    public List<ContactTimelineEventResponse> timeline(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return contacts.timeline(tenantAccess.require(jwt), id);
     }
 
     @PostMapping

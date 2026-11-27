@@ -10,8 +10,20 @@ function resolveBackendPath(parts) {
   if (parts.length === 2 && ['contacts', 'companies'].includes(parts[0]) && uuidPattern.test(parts[1])) {
     return `/api/v1/${parts[0]}/${parts[1]}`;
   }
+  if (parts.length === 3 && parts[0] === 'contacts' && uuidPattern.test(parts[1]) && parts[2] === 'timeline') {
+    return `/api/v1/contacts/${parts[1]}/timeline`;
+  }
   if (parts.length === 3 && parts[0] === 'companies' && uuidPattern.test(parts[1]) && parts[2] === 'contacts') {
     return `/api/v1/companies/${parts[1]}/contacts`;
+  }
+  if (
+    parts.length === 4 &&
+    parts[0] === 'companies' &&
+    uuidPattern.test(parts[1]) &&
+    parts[2] === 'contacts' &&
+    uuidPattern.test(parts[3])
+  ) {
+    return `/api/v1/companies/${parts[1]}/contacts/${parts[3]}`;
   }
   return null;
 }

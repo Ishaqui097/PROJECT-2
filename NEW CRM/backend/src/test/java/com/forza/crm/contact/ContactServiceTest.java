@@ -30,6 +30,7 @@ class ContactServiceTest {
     @Mock ContactRepository contacts;
     @Mock CompanyRepository companies;
     @Mock OrganizationMembershipRepository memberships;
+    @Mock ContactTimelineEventRepository timelineEvents;
     @Mock TenantAccessService tenantAccess;
     ContactService service;
     UUID organizationId;
@@ -38,14 +39,14 @@ class ContactServiceTest {
     @BeforeEach void setUp() {
         organizationId = UUID.randomUUID();
         tenant = new TenantContext(organizationId, "member-1", "MEMBER");
-        service = new ContactService(contacts, companies, memberships, new PageableFactory(), tenantAccess);
+        service = new ContactService(contacts, companies, memberships, timelineEvents, new PageableFactory(), tenantAccess);
     }
 
     @Test void createsContactWithCompanyAndVerifiedOwnerInSameOrganization() {
         UUID companyId = UUID.randomUUID();
         Company company = new Company(companyId, organizationId, "Northwind", null, "Technology", CompanySize.SMALL,
             "Pune", null, "India", null, CompanyStatus.ACTIVE);
-        when(companies.findByIdAndOrganizationId(organizationId, companyId)).thenReturn(Optional.of(company));
+        when(companies.findByIdAndOrganizationId(companyId, organizationId)).thenReturn(Optional.of(company));
         when(memberships.existsActiveMembership(organizationId, "member-1")).thenReturn(true);
         when(contacts.save(any(Contact.class))).thenAnswer(returnsFirstArg());
         ContactRequest request = new ContactRequest("Riya", "Shah", "riya@example.test", null, "Director",
@@ -61,7 +62,7 @@ class ContactServiceTest {
 
     @Test void rejectsAssociationToCompanyOutsideTheOrganization() {
         UUID companyId = UUID.randomUUID();
-        when(companies.findByIdAndOrganizationId(organizationId, companyId)).thenReturn(Optional.empty());
+        when(companies.findByIdAndOrganizationId(companyId, organizationId)).thenReturn(Optional.empty());
         ContactRequest request = new ContactRequest("Riya", "Shah", null, null, null, null,
             ContactStatus.ACTIVE, null, companyId, null);
 
@@ -78,5 +79,15 @@ class ContactServiceTest {
         assertThatThrownBy(() -> service.create(tenant, request))
             .isInstanceOfSatisfying(ResponseStatusException.class,
                 exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+
+    @Test void rejectsDuplicateEmailWithinOrganization() {
+        when(contacts.existsByOrganizationIdAndEmailIgnoreCase(organizationId, "riya@example.test")).thenReturn(true);
+        ContactRequest request = new ContactRequest("Riya", "Shah", "riya@example.test", null, null, null,
+            ContactStatus.ACTIVE, null, null, null);
+
+        assertThatThrownBy(() -> service.create(tenant, request))
+            .isInstanceOfSatisfying(ResponseStatusException.class,
+                exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
     }
 }

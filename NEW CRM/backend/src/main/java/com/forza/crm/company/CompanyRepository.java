@@ -12,11 +12,11 @@ public interface CompanyRepository extends Repository<Company, UUID> {
     @Query("""
         select c from Company c
         where c.organizationId = :organizationId
-          and (:query is null or lower(c.name) like concat('%', lower(:query), '%')
-               or lower(coalesce(c.industry, '')) like concat('%', lower(:query), '%')
-               or lower(coalesce(c.website, '')) like concat('%', lower(:query), '%'))
+          and (cast(:query as string) is null or lower(c.name) like concat('%', lower(cast(:query as string)), '%')
+               or lower(coalesce(c.industry, '')) like concat('%', lower(cast(:query as string)), '%')
+               or lower(coalesce(c.website, '')) like concat('%', lower(cast(:query as string)), '%'))
           and (:status is null or c.status = :status)
-          and (:industry is null or lower(c.industry) = lower(:industry))
+          and (cast(:industry as string) is null or lower(c.industry) = lower(cast(:industry as string)))
         """)
     Page<Company> search(@Param("organizationId") UUID organizationId, @Param("query") String query,
                          @Param("status") CompanyStatus status, @Param("industry") String industry, Pageable pageable);

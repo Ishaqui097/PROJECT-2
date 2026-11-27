@@ -251,8 +251,8 @@ export default function OnboardingWizard({ user }) {
 
                 <div className="auth-grid-two">
                   <div className="auth-field">
-                    <label htmlFor="ob-first-name">
-                      First name <span className="required-mark" aria-hidden="true">*</span>
+                    <label htmlFor="ob-first-name" className="required-label">
+                      First name
                     </label>
                     <input
                       id="ob-first-name"
@@ -264,8 +264,8 @@ export default function OnboardingWizard({ user }) {
                     {fieldErrors.firstName ? <span className="field-error" role="alert">{fieldErrors.firstName}</span> : null}
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="ob-last-name">
-                      Last name <span className="required-mark" aria-hidden="true">*</span>
+                    <label htmlFor="ob-last-name" className="required-label">
+                      Last name
                     </label>
                     <input
                       id="ob-last-name"
@@ -291,8 +291,8 @@ export default function OnboardingWizard({ user }) {
                     {fieldErrors.jobTitle ? <span className="field-error" role="alert">{fieldErrors.jobTitle}</span> : null}
                   </div>
                   <div className="auth-field">
-                    <label htmlFor="ob-phone">
-                      Phone <span className="required-mark" aria-hidden="true">*</span>
+                    <label htmlFor="ob-phone" className="required-label">
+                      Phone
                     </label>
                     <input
                       id="ob-phone"
@@ -322,8 +322,8 @@ export default function OnboardingWizard({ user }) {
                 <p className="muted">Your workspace keeps your contacts, companies, and team data isolated.</p>
 
                 <div className="auth-field">
-                  <label htmlFor="ob-workspace-name">
-                    Workspace / company name <span className="required-mark" aria-hidden="true">*</span>
+                  <label htmlFor="ob-workspace-name" className="required-label">
+                    Workspace / company name
                   </label>
                   <input
                     id="ob-workspace-name"
@@ -337,8 +337,8 @@ export default function OnboardingWizard({ user }) {
                 </div>
 
                 <div className="auth-field">
-                  <label htmlFor="ob-workspace-slug">
-                    Workspace identifier <span className="required-mark" aria-hidden="true">*</span>
+                  <label htmlFor="ob-workspace-slug" className="required-label">
+                    Workspace identifier
                   </label>
                   <input
                     id="ob-workspace-slug"
@@ -365,8 +365,8 @@ export default function OnboardingWizard({ user }) {
 
                 <div className="auth-grid-two">
                   <div className="auth-field">
-                    <label htmlFor="ob-website">
-                      Company website <span className="required-mark" aria-hidden="true">*</span>
+                    <label htmlFor="ob-website" className="required-label">
+                      Company website
                     </label>
                     <input
                       id="ob-website"

@@ -46,7 +46,14 @@ export default function ContactsWorkspace({ initialCompanyId = '' }) {
   }, []);
   useEffect(() => { if (toast) { const timer = setTimeout(() => setToast(''), 2800); return () => clearTimeout(timer); } }, [toast]);
 
-  function applySearch(event) { event.preventDefault(); setLoading(true); setPage(0); setQuery(searchText.trim()); }
+  function applySearch(event) {
+    event.preventDefault();
+    const nextQuery = searchText.trim();
+    if (nextQuery === query && page === 0) return;
+    setLoading(true);
+    setPage(0);
+    setQuery(nextQuery);
+  }
   function sortBy(field) { setLoading(true); setDirection(sort === field && direction === 'asc' ? 'desc' : 'asc'); setSort(field); setPage(0); }
   function saved(record, message) { setDialog(null); setToast(message); setLoading(true); setRefreshKey((value) => value + 1); }
   async function remove(contact) {

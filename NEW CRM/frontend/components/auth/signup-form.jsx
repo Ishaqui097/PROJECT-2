@@ -95,8 +95,8 @@ export default function SignupForm() {
 
       <div className="auth-grid-two">
         <div className="auth-field">
-          <label htmlFor="signup-first-name">
-            First name <span className="required-mark" aria-hidden="true">*</span>
+          <label htmlFor="signup-first-name" className="required-label">
+            First name
           </label>
           <input
             id="signup-first-name"
@@ -112,8 +112,8 @@ export default function SignupForm() {
         </div>
 
         <div className="auth-field">
-          <label htmlFor="signup-last-name">
-            Last name <span className="required-mark" aria-hidden="true">*</span>
+          <label htmlFor="signup-last-name" className="required-label">
+            Last name
           </label>
           <input
             id="signup-last-name"
@@ -130,8 +130,8 @@ export default function SignupForm() {
       </div>
 
       <div className="auth-field">
-        <label htmlFor="signup-email">
-          Work email <span className="required-mark" aria-hidden="true">*</span>
+        <label htmlFor="signup-email" className="required-label">
+          Work email
         </label>
         <input
           id="signup-email"

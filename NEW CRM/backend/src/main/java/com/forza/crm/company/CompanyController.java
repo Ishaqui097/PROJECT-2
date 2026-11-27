@@ -60,6 +60,16 @@ public class CompanyController {
         return contacts.list(tenantAccess.require(jwt), q, status, id, page, size, sort, direction);
     }
 
+    @PostMapping("/{id}/contacts/{contactId}")
+    public ContactResponse associateContact(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable UUID contactId) {
+        return companies.associateContact(tenantAccess.require(jwt), id, contactId);
+    }
+
+    @DeleteMapping("/{id}/contacts/{contactId}")
+    public ContactResponse removeContactAssociation(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable UUID contactId) {
+        return companies.removeContactAssociation(tenantAccess.require(jwt), id, contactId);
+    }
+
     @PostMapping
     public ResponseEntity<CompanyResponse> create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CompanyRequest request) {
         CompanyResponse created = companies.create(tenantAccess.require(jwt), request);

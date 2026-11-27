@@ -13,11 +13,11 @@ public interface ContactRepository extends Repository<Contact, UUID> {
     @Query("""
         select c from Contact c left join c.company co
         where c.organizationId = :organizationId
-          and (:query is null or lower(concat(concat(c.firstName, ' '), c.lastName)) like concat('%', lower(:query), '%')
-               or lower(coalesce(c.email, '')) like concat('%', lower(:query), '%')
-               or lower(coalesce(c.phone, '')) like concat('%', lower(:query), '%')
-               or lower(coalesce(c.jobTitle, '')) like concat('%', lower(:query), '%')
-               or lower(coalesce(co.name, '')) like concat('%', lower(:query), '%'))
+          and (cast(:query as string) is null or lower(concat(concat(c.firstName, ' '), c.lastName)) like concat('%', lower(cast(:query as string)), '%')
+               or lower(coalesce(c.email, '')) like concat('%', lower(cast(:query as string)), '%')
+               or lower(coalesce(c.phone, '')) like concat('%', lower(cast(:query as string)), '%')
+               or lower(coalesce(c.jobTitle, '')) like concat('%', lower(cast(:query as string)), '%')
+               or lower(coalesce(co.name, '')) like concat('%', lower(cast(:query as string)), '%'))
           and (:status is null or c.status = :status)
           and (:companyId is null or co.id = :companyId)
         """)
@@ -26,6 +26,9 @@ public interface ContactRepository extends Repository<Contact, UUID> {
                          @Param("status") ContactStatus status, @Param("companyId") UUID companyId, Pageable pageable);
     Optional<Contact> findByIdAndOrganizationId(UUID id, UUID organizationId);
     boolean existsByOrganizationIdAndCompany_Id(UUID organizationId, UUID companyId);
+    long countByOrganizationIdAndCompany_Id(UUID organizationId, UUID companyId);
+    boolean existsByOrganizationIdAndEmailIgnoreCase(UUID organizationId, String email);
+    boolean existsByOrganizationIdAndEmailIgnoreCaseAndIdNot(UUID organizationId, String email, UUID id);
     Contact save(Contact contact);
     void delete(Contact contact);
 }

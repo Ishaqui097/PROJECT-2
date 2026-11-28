@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 
 export const ACCESS_TOKEN_COOKIE = 'forza_access_token';
-export const BACKEND_URL = process.env.BACKEND_API_URL || 'http://localhost:8080';
+export const BACKEND_URL = (process.env.BACKEND_API_URL || 'http://localhost:8080').trim().replace(/\/+$/, '');
 
 export function setAuthCookie(cookieStore, accessToken, expiresAt) {
   cookieStore.set(ACCESS_TOKEN_COOKIE, accessToken, {
@@ -32,7 +32,8 @@ export async function callBackendAuth(path, { method = 'POST', body, token } = {
     });
     const payload = response.status === 204 ? null : await response.json().catch(() => ({}));
     return { ok: response.ok, status: response.status, payload };
-  } catch {
+  } catch (err) {
+    console.error('[auth-server] Backend request failed:', path, BACKEND_URL, err?.message || err);
     return {
       ok: false,
       status: 502,

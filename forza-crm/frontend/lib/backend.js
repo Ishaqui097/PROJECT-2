@@ -1,4 +1,4 @@
-const backendUrl = process.env.BACKEND_API_URL || 'http://localhost:8080';
+const backendUrl = (process.env.BACKEND_API_URL || 'http://localhost:8080').trim().replace(/\/+$/, '');
 
 export async function getBackendStatus() {
   try {

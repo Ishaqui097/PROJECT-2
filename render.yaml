@@ -1,0 +1,35 @@
+databases:
+  - name: forza-crm-db
+    databaseName: forza_crm
+    user: forza
+    plan: free
+
+services:
+  - type: web
+    name: forza-crm-api
+    runtime: docker
+    rootDir: forza-crm/backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: local
+      - key: FORZA_LOCAL_JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: forza-crm-db
+          property: jdbcConnectionString
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: forza-crm-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: forza-crm-db
+          property: password
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://project-2-3qlq55g8r-mrbose199-2942.vercel.app
+      - key: FRONTEND_BASE_URL
+        value: https://project-2-3qlq55g8r-mrbose199-2942.vercel.app

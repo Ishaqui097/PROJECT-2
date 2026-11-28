@@ -17,10 +17,18 @@ services:
         value: local
       - key: FORZA_LOCAL_JWT_SECRET
         generateValue: true
-      - key: DATABASE_URL
+      - key: DB_HOST
         fromDatabase:
           name: forza-crm-db
-          property: jdbcConnectionString
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: forza-crm-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: forza-crm-db
+          property: database
       - key: DATABASE_USERNAME
         fromDatabase:
           name: forza-crm-db

@@ -38,6 +38,6 @@ services:
           name: forza-crm-db
           property: password
       - key: CORS_ALLOWED_ORIGINS
-        value: https://project-2-3qlq55g8r-mrbose199-2942.vercel.app
+        value: https://project-2-ten-woad.vercel.app
       - key: FRONTEND_BASE_URL
-        value: https://project-2-3qlq55g8r-mrbose199-2942.vercel.app
+        value: https://project-2-ten-woad.vercel.app

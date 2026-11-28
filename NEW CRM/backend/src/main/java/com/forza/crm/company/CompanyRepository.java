@@ -21,6 +21,7 @@ public interface CompanyRepository extends Repository<Company, UUID> {
     Page<Company> search(@Param("organizationId") UUID organizationId, @Param("query") String query,
                          @Param("status") CompanyStatus status, @Param("industry") String industry, Pageable pageable);
     Optional<Company> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    Optional<Company> findFirstByOrganizationIdAndNameIgnoreCase(UUID organizationId, String name);
     boolean existsByOrganizationIdAndId(UUID organizationId, UUID id);
     Company save(Company company);
     void delete(Company company);

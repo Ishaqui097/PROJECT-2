@@ -28,39 +28,12 @@ export default async function AppShell({ children }) {
 
   return (
     <div className="app-frame">
-      <aside className="sidebar" aria-label="Main navigation">
-        <Link className="brand" href="/" aria-label="FORZA-CRM home">
-          <span className="brand-symbol">F</span>
-          <span>
-            FORZA<span className="brand-light">CRM</span>
-          </span>
-        </Link>
-        <div className="workspace-switcher">
-          <span className="workspace-avatar">{workspaceInitials}</span>
-          <span>
-            <strong>{org.name}</strong>
-            <small>{org.slug} · {org.role}</small>
-          </span>
-        </div>
-        <p className="nav-label">WORKSPACE</p>
-        <SidebarNav />
-        <div className="sidebar-bottom">
-          <div className="help-card">
-            <span>⌘</span>
-            <div>
-              <strong>Built with intention</strong>
-              <small>Simple tools. Clear next steps.</small>
-            </div>
-          </div>
-          <div className="profile-row">
-            <span className="profile-avatar">{userInitials}</span>
-            <span>
-              <strong>{user.displayName || user.email}</strong>
-              <small>{user.email}</small>
-            </span>
-          </div>
-        </div>
-      </aside>
+      <SidebarNav
+        org={org}
+        workspaceInitials={workspaceInitials}
+        user={user}
+        userInitials={userInitials}
+      />
       <div className="main-column">
         <header className="topbar">
           <div className="breadcrumb">

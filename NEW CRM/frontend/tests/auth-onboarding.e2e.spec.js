@@ -39,7 +39,7 @@ test.describe('End-to-end Signup, Onboarding, Login & Password Recovery', () => 
 
     await page.getByRole('button', { name: 'Complete setup' }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('heading', { name: 'Start with the people and companies you serve.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'CRM Dashboard' })).toBeVisible();
 
     // Completed users should not see onboarding again
     await page.goto('/onboarding');

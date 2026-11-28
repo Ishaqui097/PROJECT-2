@@ -44,6 +44,9 @@ public class AppUser {
     @Column(name = "onboarding_completed_at")
     private Instant onboardingCompletedAt;
 
+    @Column(name = "signup_notified_at")
+    private Instant signupNotifiedAt;
+
     @Column(nullable = false)
     private String status = "ACTIVE";
 
@@ -74,6 +77,15 @@ public class AppUser {
         if (createdAt == null) createdAt = now;
         updatedAt = now;
     }
+
+    public void markSignupNotified() {
+        if (this.signupNotifiedAt == null) {
+            this.signupNotifiedAt = Instant.now();
+        }
+    }
+
+    public Instant getSignupNotifiedAt() { return signupNotifiedAt; }
+    public Instant getCreatedAt() { return createdAt; }
 
     @PreUpdate
     void onUpdate() {

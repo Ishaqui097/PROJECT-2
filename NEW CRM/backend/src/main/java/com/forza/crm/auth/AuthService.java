@@ -21,6 +21,7 @@ import com.forza.crm.organization.OrganizationMembershipRepository;
 import com.forza.crm.organization.OrganizationRepository;
 import com.forza.crm.user.AppUser;
 import com.forza.crm.user.AppUserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,6 +43,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthTokenService tokenService;
     private final PasswordResetEmailService emailService;
+    private final SignupNotificationService signupNotificationService;
     private final boolean exposeDevResetToken;
 
     public AuthService(
@@ -53,6 +55,22 @@ public class AuthService {
         PasswordEncoder passwordEncoder,
         AuthTokenService tokenService,
         PasswordResetEmailService emailService,
+        boolean exposeDevResetToken
+    ) {
+        this(users, organizations, memberships, resetTokens, sessions, passwordEncoder, tokenService, emailService, null, exposeDevResetToken);
+    }
+
+    @Autowired
+    public AuthService(
+        AppUserRepository users,
+        OrganizationRepository organizations,
+        OrganizationMembershipRepository memberships,
+        PasswordResetTokenRepository resetTokens,
+        AuthSessionRepository sessions,
+        PasswordEncoder passwordEncoder,
+        AuthTokenService tokenService,
+        PasswordResetEmailService emailService,
+        SignupNotificationService signupNotificationService,
         @Value("${app.auth.expose-dev-reset-token:false}") boolean exposeDevResetToken
     ) {
         this.users = users;
@@ -63,6 +81,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
         this.emailService = emailService;
+        this.signupNotificationService = signupNotificationService;
         this.exposeDevResetToken = exposeDevResetToken;
     }
 
@@ -91,6 +110,9 @@ public class AuthService {
         users.save(user);
 
         AuthTokenService.IssuedToken issued = tokenService.issueSessionToken(user, null, false, null);
+        if (signupNotificationService != null) {
+            signupNotificationService.notifyNewSignup(user, null);
+        }
         return new AuthSessionResponse(issued.accessToken(), issued.expiresAt(), toUserSummary(user), null);
     }
 

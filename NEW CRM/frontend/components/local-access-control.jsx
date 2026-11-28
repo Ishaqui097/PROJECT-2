@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatUserInitialName } from '../lib/validation';
+import AiAssistantDrawer from './crm/ai-assistant-drawer';
 
 export default function LocalAccessControl({ initialUser, initialOrganization }) {
   const router = useRouter();
@@ -27,6 +28,7 @@ export default function LocalAccessControl({ initialUser, initialOrganization })
 
   return (
     <div className="access-control">
+      <AiAssistantDrawer />
       <span className="access-message" role="status" aria-live="polite">
         {label}{orgLabel}
       </span>

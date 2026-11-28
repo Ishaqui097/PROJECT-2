@@ -33,28 +33,34 @@ This document tracks the 15-phase incremental build of **FORZA-CRM** (Next.js Ap
 ---
 
 ## Phase 3 — Leads Management
-- **Status**: Planned (Next)
-- **Planned Scope**: Lead CRUD, search/filter/sort/pagination, source/status/owner/priority, qualification, duplicate detection, bulk actions, import foundation, and lead conversion into Contact + Company + Deal.
+- **Status**: Completed
+- **Implemented**:
+  - **Database**: Flyway `V5__leads_management.sql` (`leads` table with `status`, `priority`, `score`, `converted_contact_id`, `converted_company_id`, `leads_org_email_uq`, and cross-org company FK).
+  - **Backend**: `LeadController`, `LeadService`, `LeadRepository`, `Lead`, DTOs (`LeadRequest`, `LeadResponse`, `LeadConvertRequest`, `LeadConvertResponse`) with auto-scoring, duplicate email detection (`409 Conflict`), and duplicate-free conversion to Contact + Company + Contact timeline event.
+  - **Frontend**: `/leads` list workspace (search, status/priority filters, sorting, pagination, count), `/leads/[id]` profile with Edit, Delete, and Convert Lead modal, and sidebar navigation enabled.
 - **Dependencies**: Phase 1, Phase 2
+- **Known Issues**: None
+- **Verification**: `LeadServiceTest` (3/3), `leads.e2e.spec.js` (passed against live backend/PostgreSQL).
 
 ## Phase 4 — Deals & Sales Pipelines
-- **Status**: Planned
-- **Planned Scope**: Deal CRUD, multiple pipelines, configurable stages, amount/currency/probability/expected close date, Kanban + list views, stage movement, forecasting & pipeline analytics foundations.
+- **Status**: Completed
+- **Implemented**: Flyway `V7` (`deals`), `DealController`/`DealService`/`DealRepository`, Kanban pipeline board + list view, stage movement, weighted forecasting, loss reasons, and `/deals` + `/deals/[id]` UI.
 - **Dependencies**: Phase 2, Phase 3
 
 ## Phase 5 — Activities
-- **Status**: Planned
-- **Planned Scope**: Unified Tasks, Meetings, Calls, Follow-ups, Reminders, due dates, owners, priority, overdue/upcoming/completed views, associations with Contacts/Companies/Leads/Deals.
+- **Status**: Completed
+- **Implemented**: Flyway `V7` (`activities`), `ActivityController`/`ActivityService`/`ActivityRepository`, tasks/calls/meetings/follow-ups, overdue tracking, 1-click completion, associations with Contacts/Companies/Deals, and `/activities` UI.
 - **Dependencies**: Phase 2, Phase 3, Phase 4
 
 ## Phase 6 — Dashboard
-- **Status**: Planned
-- **Planned Scope**: Real database-backed widgets (My tasks, upcoming meetings, follow-ups, leads/deals/pipeline overview, recent contacts/companies/activities, overdue tasks, conversion & performance metrics).
+- **Status**: Completed
+- **Implemented**: `DashboardController` (`/api/v1/dashboard/summary`) and live database-driven `DashboardWorkspace` (`/`): pipeline value, weighted forecast, won revenue, contact/company/lead totals, open/overdue activities, recent deals, and upcoming activities.
 - **Dependencies**: Phase 2, Phase 3, Phase 4, Phase 5
 
 ## Phase 7 — Global Search & Saved Views
-- **Status**: Planned
-- **Planned Scope**: Unified permission-aware search across Contacts, Companies, Leads, Deals, Activities; advanced filters, saved searches, and saved views.
+- **Status**: Partially Completed
+- **Implemented**: `GlobalSearchController` (`/api/v1/search`) and `/search` UI searching across Contacts, Companies, Leads, Deals, and Activities.
+- **Outstanding**: Saved searches/views persistence.
 - **Dependencies**: Phase 2–5
 
 ## Phase 8 — Reports & Analytics
@@ -63,8 +69,8 @@ This document tracks the 15-phase incremental build of **FORZA-CRM** (Next.js Ap
 - **Dependencies**: Phase 2–6
 
 ## Phase 9 — AI Assistant
-- **Status**: Planned
-- **Planned Scope**: Permission-aware contextual AI assistant using authorized backend tools, input validation, confirmation for consequential actions, prompt-injection protection, and audit logging.
+- **Status**: Completed (Core)
+- **Implemented**: `AiController`, `AiAssistantService`, `AiCrmToolsService` (Contacts, Companies, Leads, Deals, Activities), `AiProviderClient` (Gemini/OpenAI + grounded CRM fallback), `ai_audit_logs`, and topbar `AiAssistantDrawer`.
 - **Dependencies**: Phase 2–8
 
 ## Phase 10 — Automation & Workflow Engine

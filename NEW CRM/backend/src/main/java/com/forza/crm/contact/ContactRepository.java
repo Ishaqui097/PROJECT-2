@@ -25,6 +25,7 @@ public interface ContactRepository extends Repository<Contact, UUID> {
     Page<Contact> search(@Param("organizationId") UUID organizationId, @Param("query") String query,
                          @Param("status") ContactStatus status, @Param("companyId") UUID companyId, Pageable pageable);
     Optional<Contact> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    Optional<Contact> findFirstByOrganizationIdAndEmailIgnoreCase(UUID organizationId, String email);
     boolean existsByOrganizationIdAndCompany_Id(UUID organizationId, UUID companyId);
     long countByOrganizationIdAndCompany_Id(UUID organizationId, UUID companyId);
     boolean existsByOrganizationIdAndEmailIgnoreCase(UUID organizationId, String email);

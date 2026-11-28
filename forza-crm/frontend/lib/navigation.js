@@ -109,6 +109,7 @@ export const NAV_AREAS = [
         items: [
           { label: 'Global Search', href: '/search', icon: '⌕' },
           { label: 'Activities', href: '/activities', icon: '◷' },
+          { label: 'Mail', href: '/mail', icon: '✉' },
           { label: 'CSV Exports', href: '/reports#exports', icon: '⇩' },
         ],
       },

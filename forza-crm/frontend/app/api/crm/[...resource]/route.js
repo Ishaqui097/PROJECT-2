@@ -28,6 +28,12 @@ function resolveBackendPath(parts) {
   if (parts.length === 2 && parts[0] === 'dashboard' && parts[1] === 'summary') return '/api/v1/dashboard/summary';
   if (parts.length === 2 && parts[0] === 'workspace' && parts[1] === 'current') return '/api/v1/workspace/current';
   if (parts.length === 2 && parts[0] === 'ai' && ['status', 'chat'].includes(parts[1])) return `/api/v1/ai/${parts[1]}`;
+  if (parts.length === 2 && parts[0] === 'mail' && parts[1] === 'accounts') return '/api/v1/mail/accounts';
+  if (parts.length === 2 && parts[0] === 'mail' && parts[1] === 'ai') return '/api/v1/mail/ai';
+  if (parts.length === 4 && parts[0] === 'mail' && parts[1] === 'connections' && ['GOOGLE', 'MICROSOFT'].includes(parts[2]) && parts[3] === 'authorize') return `/api/v1/mail/connections/${parts[2]}/authorize`;
+  if (parts.length === 2 && parts[0] === 'mail' && ['messages', 'sync', 'send'].includes(parts[1])) return `/api/v1/mail/${parts[1]}`;
+  if (parts.length === 3 && parts[0] === 'mail' && parts[1] === 'messages' && uuidPattern.test(parts[2])) return `/api/v1/mail/messages/${parts[2]}`;
+  if (parts.length === 3 && parts[0] === 'mail' && parts[1] === 'accounts' && uuidPattern.test(parts[2])) return `/api/v1/mail/accounts/${parts[2]}`;
   if (parts.length === 2 && parts[0] === 'deals' && parts[1] === 'board') return '/api/v1/deals/board';
   if (parts.length === 1 && ['contacts', 'companies', 'leads', 'deals', 'activities'].includes(parts[0])) {
     return `/api/v1/${parts[0]}`;
@@ -108,4 +114,5 @@ async function proxy(request, context) {
 export const GET = proxy;
 export const POST = proxy;
 export const PUT = proxy;
+export const PATCH = proxy;
 export const DELETE = proxy;

@@ -1,4 +1,5 @@
 const nextConfig = {
+  distDir: process.env.PLAYWRIGHT_BASE_URL ? '.next-playwright' : '.next',
   poweredByHeader: false,
   async headers() {
     return [{ source: '/(.*)', headers: [

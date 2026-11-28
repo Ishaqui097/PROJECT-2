@@ -12,6 +12,9 @@ test.describe('Authentication routing and UI validation', () => {
     await page.goto('/companies');
     await expect(page).toHaveURL(/\/login$/);
 
+    await page.goto('/mail');
+    await expect(page).toHaveURL(/\/login$/);
+
     await page.goto('/onboarding');
     await expect(page).toHaveURL(/\/login$/);
   });
@@ -39,5 +42,17 @@ test.describe('Authentication routing and UI validation', () => {
     await page.getByRole('link', { name: 'Forgot password?' }).click();
     await expect(page).toHaveURL(/\/forgot-password$/);
     await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible();
+  });
+
+  test('signed-in workspace opens Mail and shows provider-backed empty state', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByRole('button', { name: 'Local sign in' }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.goto('/mail');
+    await expect(page.getByRole('heading', { name: 'Mail', exact: true })).toBeVisible();
+    await expect(page.getByText('Connect an email account')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Connect Google' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Connect Microsoft' })).toBeVisible();
   });
 });

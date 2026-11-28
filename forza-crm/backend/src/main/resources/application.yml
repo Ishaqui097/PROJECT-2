@@ -54,4 +54,17 @@ app:
     api-key: ${AI_API_KEY:}
     model: ${AI_MODEL:gemini-2.5-flash}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:20}
+  mail:
+    frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:3000}
+    token-encryption-key: ${MAIL_TOKEN_ENCRYPTION_KEY:}
+    oauth-state-ttl-minutes: ${MAIL_OAUTH_STATE_TTL_MINUTES:10}
+    google:
+      client-id: ${GOOGLE_MAIL_CLIENT_ID:}
+      client-secret: ${GOOGLE_MAIL_CLIENT_SECRET:}
+      redirect-uri: ${GOOGLE_MAIL_REDIRECT_URI:http://localhost:8080/api/v1/mail/oauth/callback/GOOGLE}
+    microsoft:
+      client-id: ${MICROSOFT_MAIL_CLIENT_ID:}
+      client-secret: ${MICROSOFT_MAIL_CLIENT_SECRET:}
+      tenant-id: ${MICROSOFT_MAIL_TENANT_ID:common}
+      redirect-uri: ${MICROSOFT_MAIL_REDIRECT_URI:http://localhost:8080/api/v1/mail/oauth/callback/MICROSOFT}
 logging.level.org.springframework.security: WARN

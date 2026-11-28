@@ -1,6 +1,6 @@
 # FORZA-CRM
 
-FORZA-CRM is a modular monolith with an independently deployable Next.js frontend, Java/Spring Boot API and PostgreSQL database. Phase 1 established the foundation. **Phase 2 implements tenant-scoped Contacts and Companies.** Leads, deals, activities and AI are still planned and are not presented as working modules.
+FORZA-CRM is a modular monolith with an independently deployable Next.js frontend, Java/Spring Boot API and PostgreSQL database. The existing workspace includes authentication, tenant-scoped CRM records, sales workflows, reporting, marketing, automation and AI foundations. FORZA Mail adds a connected Google/Microsoft mailbox with provider-backed actions; limits and external configuration are listed below.
 
 ## Structure
 
@@ -44,7 +44,7 @@ $env:FORZA_LOCAL_JWT_SECRET = [Convert]::ToBase64String($bytes)
 $env:SPRING_PROFILES_ACTIVE = 'local'
 $env:DATABASE_USERNAME = 'forza'
 $env:DATABASE_PASSWORD = 'your-local-database-password'
-Set-Location 'C:\PROJECT 2\NEW CRM\backend'
+Set-Location 'C:\PROJECT 2\forza-crm\backend'
 mvn spring-boot:run
 ```
 
@@ -59,7 +59,7 @@ Invoke-RestMethod http://localhost:8080/actuator/health
 Start the frontend in another terminal:
 
 ```powershell
-Set-Location 'C:\PROJECT 2\NEW CRM\frontend'
+Set-Location 'C:\PROJECT 2\forza-crm\frontend'
 Copy-Item .env.example .env.local
 npm.cmd install
 npm.cmd run dev
@@ -85,7 +85,7 @@ Never commit `.env` files. Do not prefix secrets with `NEXT_PUBLIC_`.
 ## Verification
 
 ```powershell
-Set-Location 'C:\PROJECT 2\NEW CRM\frontend'
+Set-Location 'C:\PROJECT 2\forza-crm\frontend'
 npm.cmd run lint
 npm.cmd run build
 npx.cmd playwright install chromium
@@ -93,7 +93,7 @@ npm.cmd run test:e2e
 ```
 
 ```powershell
-Set-Location 'C:\PROJECT 2\NEW CRM\backend'
+Set-Location 'C:\PROJECT 2\forza-crm\backend'
 mvn test
 ```
 
@@ -141,11 +141,66 @@ Deploy the Next.js application independently (for example, Vercel), the Spring B
 
 ## Roadmap
 
-1. Foundation (complete).
-2. Contacts and companies (current): tenant-scoped persistence, APIs, UI and database-backed tests.
-3. Leads and qualification.
-4. Deals and sales pipelines.
-5. Activities, tasks and contextual notes.
-6. Action-oriented dashboard, reporting, search and notifications.
-7. Permission-aware AI assistance and workflow automation.
-8. Communications, integrations, customization and production hardening.
+1. Foundation, tenant boundaries and authentication.
+2. CRM records: contacts, companies, leads, deals, activities and reporting.
+3. Mail provider rollout: secure OAuth, mailbox reliability, native draft/thread workflows, push sync and attachment retrieval.
+4. CRM communication history, privacy controls and configurable email association.
+5. Permission-aware AI email assistance, approvals and audited actions.
+6. Production hardening, performance, observability, backup/retention, and broader provider testing.
+
+## FORZA Mail (Google Gmail and Microsoft 365)
+
+Mail is a connected-provider client. It does not create a local fake mailbox. OAuth client credentials are optional for the rest of the CRM, but both provider apps and an encryption key must be configured before Mail account connection works.
+
+### Backend environment
+
+Set these variables in the Spring Boot backend environment or your secret manager. Do not put provider client secrets in the frontend `.env.local`, expose them with `NEXT_PUBLIC_`, or commit them:
+
+| Variable | Purpose |
+| --- | --- |
+| `MAIL_TOKEN_ENCRYPTION_KEY` | Base64 encoding of exactly 32 random bytes; AES-256-GCM encrypts provider refresh tokens at rest |
+| `GOOGLE_MAIL_CLIENT_ID`, `GOOGLE_MAIL_CLIENT_SECRET` | Google OAuth web application credentials |
+| `GOOGLE_MAIL_REDIRECT_URI` | Must exactly match the Google OAuth redirect URI; local default is `http://localhost:8080/api/v1/mail/oauth/callback/GOOGLE` |
+| `MICROSOFT_MAIL_CLIENT_ID`, `MICROSOFT_MAIL_CLIENT_SECRET` | Microsoft Entra app registration credentials |
+| `MICROSOFT_MAIL_TENANT_ID` | Entra tenant ID or `common` for the app's configured account types |
+| `MICROSOFT_MAIL_REDIRECT_URI` | Must exactly match the Entra Web redirect URI; local default is `http://localhost:8080/api/v1/mail/oauth/callback/MICROSOFT` |
+| `FRONTEND_BASE_URL` | Frontend destination after provider authorization; local default is `http://localhost:3000` |
+
+Generate an encryption key in PowerShell and keep it in the backend environment (use the same value after every restart):
+
+```powershell
+$keyBytes = New-Object byte[] 32
+[System.Security.Cryptography.RandomNumberGenerator]::Fill($keyBytes)
+[Convert]::ToBase64String($keyBytes)
+```
+
+### Google setup
+
+1. In Google Cloud Console, create/select a project and enable **Gmail API**.
+2. Configure the OAuth consent screen and add the users who will test the app. Gmail scopes are sensitive/restricted; Google may require verification before external users can authorize.
+3. Create an OAuth client of type **Web application**.
+4. Add the exact redirect URI from `GOOGLE_MAIL_REDIRECT_URI` to **Authorized redirect URIs**. For local development, use the localhost URI above. Production must use the public HTTPS backend callback URL.
+5. Set `GOOGLE_MAIL_CLIENT_ID` and `GOOGLE_MAIL_CLIENT_SECRET` only in the backend environment.
+
+The implementation requests `openid`, `email`, `profile`, Gmail `modify`, and Gmail `send` scopes so it can read/sync folders, update read/star/folder state, and send messages.
+
+### Microsoft setup
+
+1. In Microsoft Entra admin center, register an application and choose the supported account types for your organization.
+2. Add a **Web** redirect URI exactly equal to `MICROSOFT_MAIL_REDIRECT_URI`.
+3. Create a client secret and add delegated Microsoft Graph permissions `User.Read`, `Mail.ReadWrite`, and `Mail.Send`; grant tenant consent if your policy requires it.
+4. Set `MICROSOFT_MAIL_CLIENT_ID`, `MICROSOFT_MAIL_CLIENT_SECRET`, and the tenant ID in the backend environment.
+
+### Mail behavior and current limits
+
+Mail accounts are private to the connecting CRM user within their organization. OAuth state is single-use, short-lived, and hashed in PostgreSQL. Refresh tokens are encrypted with AES-256-GCM, never returned to the browser, and are deleted when the user disconnects. Synced message bodies/headers are cached in PostgreSQL for mailbox search and CRM context; apply managed-database encryption, backups, retention, and access policies appropriate for customer email data.
+
+Inbox, Starred, Sent, Drafts, Archive, Spam, and Trash views sync from the provider when opened or refreshed. Compose sends through the selected provider and supports To/CC/BCC, replies/forwards, and attachments up to 15 MB total; Microsoft attachments are capped at 2.5 MB per file until upload-session support is added. Sync currently caches at most the latest 100 Gmail or 75 Microsoft messages in the selected folder per refresh. Read/unread, star, archive, spam, and trash changes call the provider API. Matching sender email addresses link incoming messages to CRM contacts and add a contact timeline event. Users can link an email to a tenant-owned Contact, Company, Lead, or Deal and open the linked CRM record.
+
+When `AI_API_KEY` is configured, Mail can summarize a selected email, identify evidence-backed sales signals/objections, suggest a next action, and draft a reply using its cached email text and linked contact context. AI content is presented for review; Mail does not send it or change CRM records automatically. AI requests are audited without saving email content in the audit event. AI assistance is unavailable until the backend AI provider is configured.
+
+This initial integration uses foreground/provider polling on mailbox open and manual refresh; Gmail/Graph push notifications and a background incremental sync worker are not enabled yet. Drafts can be viewed from the provider, but editing/autosaving drafts, conversation-level thread display, incoming attachment download, custom labels/folders, signatures/templates, scheduled send, in-app delivery notifications, and email analytics are not implemented yet. AI does not create CRM tasks, notes, activities, or record updates. Microsoft reply/forward currently submits a provider-sent message but does not guarantee provider-native conversation threading. Do not use this version for regulated or production mail until those controls and workflows have been verified.
+
+After setting provider credentials and the encryption key, restart Spring Boot and sign into FORZA-CRM. Open **Mail**, choose **Connect Google** or **Connect Microsoft**, approve provider access, and use Sync to load the mailbox. If authorization returns to Mail with an error, check the backend logs and exact redirect URI, scope consent, tenant/account type, and secret values.
+
+The Flyway migration `V11__mail_connections_and_messages.sql` creates account, one-time OAuth state, and user-scoped message cache tables. Backend tests: `mvn test`. Frontend checks: `npm.cmd run lint`, `npm.cmd run build`, and `npm.cmd run test:e2e -- tests/workspace.spec.js --workers=1`.

@@ -9,6 +9,12 @@ import com.forza.crm.company.CompanyRepository;
 import com.forza.crm.company.CompanySize;
 import com.forza.crm.company.CompanyStatus;
 import com.forza.crm.common.PageableFactory;
+import com.forza.crm.mail.MailAccount;
+import com.forza.crm.mail.MailAccountRepository;
+import com.forza.crm.mail.MailFolder;
+import com.forza.crm.mail.MailMessage;
+import com.forza.crm.mail.MailMessageRepository;
+import com.forza.crm.mail.MailProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +35,8 @@ class ContactsPersistenceIntegrationTest {
     @Autowired ContactRepository contacts;
     @Autowired CompanyRepository companies;
     @Autowired JdbcTemplate jdbc;
+    @Autowired MailAccountRepository mailAccounts;
+    @Autowired MailMessageRepository mailMessages;
 
     private final UUID organizationId = UUID.randomUUID();
 
@@ -64,5 +72,24 @@ class ContactsPersistenceIntegrationTest {
         assertThatThrownBy(() -> contacts.save(new Contact(UUID.randomUUID(), organizationId, "A", "Person", null,
             null, null, null, ContactStatus.ACTIVE, null, otherCompany, null)))
             .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void mailCacheIsPrivateToTheConnectingUserWithinAnOrganization() {
+        String subject="identity-subject-owner";
+        MailAccount account=mailAccounts.save(new MailAccount(UUID.randomUUID(),organizationId,subject,MailProvider.GOOGLE,
+            "provider-account","owner@example.test","Workspace Owner","encrypted-refresh-token","gmail.modify gmail.send"));
+        MailMessage message=mailMessages.save(new MailMessage(UUID.randomUUID(),organizationId,subject,account.getId(),"provider-message-1",
+            "thread-1",MailFolder.INBOX,"Proposal follow-up","Sam Buyer","sam@example.test","[]","[]",java.time.Instant.now(),
+            "Please send the proposal", "<p>Please send the proposal</p>",false,false,false));
+
+        var visible=mailMessages.search(organizationId,subject,MailFolder.INBOX,false,account.getId(),"proposal",
+            org.springframework.data.domain.PageRequest.of(0,10,org.springframework.data.domain.Sort.by("receivedAt").descending()));
+        var otherUser=mailMessages.search(organizationId,"another-user",MailFolder.INBOX,false,null,null,
+            org.springframework.data.domain.PageRequest.of(0,10));
+
+        assertThat(visible.getTotalElements()).isEqualTo(1);
+        assertThat(visible.getContent().get(0).getId()).isEqualTo(message.getId());
+        assertThat(otherUser.getTotalElements()).isZero();
     }
 }

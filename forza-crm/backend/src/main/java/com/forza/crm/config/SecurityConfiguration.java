@@ -25,6 +25,7 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/api/dev/session").permitAll()
+                .requestMatchers("/api/v1/mail/oauth/callback/**").permitAll()
                 .requestMatchers(
                     "/api/v1/auth/signup",
                     "/api/v1/auth/login",

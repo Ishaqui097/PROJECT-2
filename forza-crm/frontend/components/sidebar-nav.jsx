@@ -8,7 +8,7 @@ import { NAV_AREAS } from '../lib/navigation';
 function resolveAreaFromPath(pathname) {
   if (pathname.startsWith('/marketing')) return 'marketing';
   if (pathname.startsWith('/sales')) return 'sales';
-  if (pathname.startsWith('/search') || pathname.startsWith('/activities')) return 'data';
+  if (pathname.startsWith('/search') || pathname.startsWith('/activities') || pathname.startsWith('/mail')) return 'data';
   if (pathname.startsWith('/reports')) return 'analytics';
   if (pathname.startsWith('/workflows')) return 'automation';
   if (pathname.startsWith('/settings')) return 'admin';

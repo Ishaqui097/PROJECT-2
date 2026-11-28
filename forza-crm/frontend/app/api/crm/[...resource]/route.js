@@ -92,7 +92,7 @@ async function proxy(request, context) {
       headers,
       body: ['GET', 'HEAD'].includes(request.method) ? undefined : await request.arrayBuffer(),
       cache: 'no-store',
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(45000),
     });
     const responseHeaders = new Headers();
     for (const name of ['content-type', 'x-request-id', 'location']) {

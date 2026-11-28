@@ -28,7 +28,7 @@ export async function callBackendAuth(path, { method = 'POST', body, token } = {
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       cache: 'no-store',
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(45000),
     });
     const payload = response.status === 204 ? null : await response.json().catch(() => ({}));
     return { ok: response.ok, status: response.status, payload };
